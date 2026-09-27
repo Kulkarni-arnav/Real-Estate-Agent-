@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terrain — Operator Console</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1220'/%3E%3Cpath d='M20 68l14-22 12 12 16-28 18 38' stroke='%232a78d6' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Terrain <span class="sub">/ operator console</span></span>
+    </a>
+
+    <div class="topbar-spacer"></div>
+
+    <span class="badge hide-sm" id="live-pill"><i class="live-dot"></i><span>idle</span></span>
+    <a class="navlink" href="/">Back to app</a>
+    <button class="btn btn-ghost btn-icon" id="theme-btn" aria-label="Toggle theme"></button>
+    <button class="btn btn-sm hidden" id="logout-btn">Sign out</button>
+  </div>
+</header>
+
+<!-- ============ token gate ============ -->
+<div class="gate" id="gate">
+  <div class="card gate-card">
+    <div class="lock" id="gate-icon"></div>
+    <h1>Operator console</h1>
+    <p>This area controls the live agent — cache, model settings and request history.</p>
+    <form id="gate-form">
+      <input class="field" id="gate-token" type="password" placeholder="Admin token" autocomplete="current-password" autofocus>
+      <button class="btn btn-primary" type="submit" id="gate-submit">Unlock</button>
+    </form>
+    <p class="note">Set <code>ADMIN_TOKEN</code> in your <code>.env</code>. Until you do, the default token is <code>admin</code>.</p>
+  </div>
+</div>
+
+<!-- ============ console ============ -->
+<div class="console hidden" id="console">
+
+  <nav class="side" aria-label="Console sections">
+    <button class="side-item active" data-tab="overview"><span></span> Overview</button>
+    <button class="side-item" data-tab="cache"><span></span> Cache <span class="count" id="cache-count">0</span></button>
+    <button class="side-item" data-tab="requests"><span></span> Requests <span class="count" id="log-count">0</span></button>
+    <button class="side-item" data-tab="settings"><span></span> Settings</button>
+    <div class="side-foot">
+      <label class="side-item" style="cursor:pointer">
+        <input type="checkbox" id="auto-refresh" checked style="accent-color:var(--accent)"> Auto refresh
+      </label>
+      <button class="side-item" id="refresh-now"><span></span> Refresh now</button>
+    </div>
+  </nav>
+
+  <main style="min-width:0">
+    <section id="tab-overview"></section>
+    <section id="tab-cache" class="hidden"></section>
+    <section id="tab-requests" class="hidden"></section>
+    <section id="tab-settings" class="hidden"></section>
+  </main>
+</div>
+
+<div class="toasts" role="status" aria-live="polite"></div>
+
+<script src="/assets/util.js"></script>
+<script src="/assets/charts.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

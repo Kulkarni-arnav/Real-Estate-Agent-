@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terrain — Real Estate Market Intelligence</title>
+  <meta name="description" content="Type a city or a lat/long and get a structured real estate market report: prices, localities, trends and investment insight.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232a78d6'/%3E%3Cpath d='M22 74V36l16-10 16 10v38M54 74V50h24v24M32 50h6M32 60h6M32 68h6' stroke='white' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Terrain <span class="sub">/ market intelligence</span></span>
+    </a>
+
+    <div class="topbar-spacer"></div>
+
+    <nav style="display:flex;gap:2px" aria-label="Views">
+      <button class="navlink active" data-view-tab="report">Report</button>
+      <button class="navlink" data-view-tab="compare">Compare</button>
+    </nav>
+
+    <span class="badge hide-sm" id="health-pill" title="Backend status">
+      <i class="dot"></i><span>checking…</span>
+    </span>
+
+    <button class="btn btn-ghost btn-icon" id="history-btn" title="Recent searches" aria-label="Recent searches"></button>
+    <button class="btn btn-ghost btn-icon" id="theme-btn" aria-label="Toggle theme"></button>
+    <a class="btn btn-sm hide-sm" href="/admin">Admin</a>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ============ hero + search ============ -->
+  <section id="hero" class="hero">
+    <span class="eyebrow">AI market research agent</span>
+    <h1 class="display">Know a market before you <em>walk into it</em></h1>
+    <p class="lede">
+      Give it a city or a set of coordinates. It comes back with price bands, the localities that
+      matter, three-year trends and a straight read on the investment case.
+    </p>
+
+    <form class="search" id="search-form" autocomplete="off">
+      <div class="search-shell">
+        <span id="search-icon"></span>
+        <input id="search-input" type="text" placeholder="Mumbai, Bengaluru, Dubai — or 19.0760, 72.8777"
+               aria-label="Location" spellcheck="false" maxlength="120">
+        <kbd class="search-kbd hide-sm">/</kbd>
+        <button type="button" class="btn btn-ghost btn-icon" id="geo-btn" title="Use my current location" aria-label="Use my current location"></button>
+        <button type="submit" class="btn btn-primary" id="run-btn">Generate report</button>
+      </div>
+      <div class="suggestions hidden" id="suggestions" role="listbox"></div>
+    </form>
+
+    <div class="search-meta">
+      <span class="label">Try</span>
+      <button class="chip" data-example="Mumbai">Mumbai</button>
+      <button class="chip" data-example="Bengaluru">Bengaluru</button>
+      <button class="chip" data-example="Gurugram">Gurugram</button>
+      <button class="chip" data-example="Dubai">Dubai</button>
+      <button class="chip" data-example="19.0760, 72.8777">19.0760, 72.8777</button>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <span id="f1"></span>
+        <h4>Names or coordinates</h4>
+        <p>Coordinates are reverse geocoded to a real place first, so the model knows where it is.</p>
+      </div>
+      <div class="feature">
+        <span id="f2"></span>
+        <h4>Cached for an hour</h4>
+        <p>Repeat lookups come back instantly and never spend a second API call.</p>
+      </div>
+      <div class="feature">
+        <span id="f3"></span>
+        <h4>Takes it with you</h4>
+        <p>Every report exports to Markdown, CSV or raw JSON, and prints cleanly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ compact search (shown with a report) ============ -->
+  <div class="searchbar-compact hidden" id="compact-bar">
+    <form class="search" id="compact-form" autocomplete="off">
+      <div class="search-shell">
+        <span id="compact-icon"></span>
+        <input id="compact-input" type="text" placeholder="Search another location" aria-label="Location" spellcheck="false" maxlength="120">
+        <button type="submit" class="btn btn-primary btn-sm">Go</button>
+      </div>
+      <div class="suggestions hidden" id="compact-suggestions" role="listbox"></div>
+    </form>
+  </div>
+
+  <!-- ============ pipeline progress ============ -->
+  <section id="loading" class="hidden">
+    <div class="pipeline">
+      <div class="pipeline-head">
+        <span class="spinner"></span>
+        <span id="loading-title">Researching…</span>
+        <span class="elapsed" id="elapsed">0.0s</span>
+      </div>
+      <div id="stages"></div>
+    </div>
+    <div class="skeleton-grid">
+      <div class="row">
+        <div class="skeleton box"></div><div class="skeleton box"></div>
+        <div class="skeleton box"></div><div class="skeleton box"></div>
+      </div>
+      <div class="row" style="grid-template-columns:2fr 1fr">
+        <div class="skeleton box tall"></div><div class="skeleton box tall"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ error ============ -->
+  <section id="error" class="hidden">
+    <div class="error-panel">
+      <h3><span id="error-icon"></span> Could not build that report</h3>
+      <p id="error-hint" class="muted"></p>
+      <div class="msg mono" id="error-msg"></div>
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" id="error-retry">Try again</button>
+        <button class="btn btn-sm" id="error-back">Back to search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ report ============ -->
+  <section id="report" class="hidden"></section>
+
+  <!-- ============ compare ============ -->
+  <section id="compare" class="hidden"></section>
+
+</main>
+
+<div class="toasts" role="status" aria-live="polite"></div>
+
+<script src="/assets/util.js"></script>
+<script src="/assets/charts.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
